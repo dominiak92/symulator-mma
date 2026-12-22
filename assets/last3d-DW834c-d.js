@@ -1,0 +1,1 @@
+var e=null;function t(t,n=performance.now()){e={k:t,t:n}}function n(t=performance.now()){return e&&t-e.t<2e4?`${e.k} ${Math.round(t-e.t)}`:void 0}export{t as n,n as t};
