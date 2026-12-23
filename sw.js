@@ -34,6 +34,18 @@ self.addEventListener('notificationclick', (e) => {
   );
 });
 
+/** Plik gry z sieci. W chwili wydania zamiast pliku może przyjść strona HTML, a przeglądarka zapamiętuje ją na 4 godziny (23.12):
+ *  wtedy pobieramy jeszcze raz z pominięciem pamięci, chwilę czekając, aż nowa wersja dojdzie. */
+async function real(req) {
+  let r = await fetch(req);
+  for (const ms of [0, 1500, 3000, 5000]) {
+    if (!(r.headers.get('content-type') || '').includes('text/html')) break;
+    if (ms) await new Promise((ok) => setTimeout(ok, ms));
+    r = await fetch(req.url, { cache: 'reload' });
+  }
+  return r;
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -61,7 +73,7 @@ self.addEventListener('fetch', (e) => {
             c.delete(req).then(() => c.put(req, copy)).catch(() => {});
             return hit;
           }
-          return fetch(req).then((r) => {
+          return real(req).then((r) => {
             // tylko prawdziwy plik: brakujący Cloudflare oddaje jako stronę HTML z kodem 200 (tego nie zapamiętujemy)
             const type = r.headers.get('content-type') || '';
             if (r.ok && !type.includes('text/html')) {

@@ -2,6 +2,43 @@
 <html lang="pl">
   <head>
     <meta charset="UTF-8" />
+    <!-- Naprawa startu (23.12, Sebastian: „nie może być, że w trakcie podmiany coś się komuś psuje… to osoby nietechniczne”).
+         Kto wejdzie w chwili wydania, może dostać zamiast pliku gry stronę HTML, a przeglądarka pamięta ją do 4 godzin i gra stoi na „Wczytuję grę”.
+         Ten kod jest w samej stronie, więc działa, gdy kod gry nie ruszy: pobiera wszystkie pliki startowe z pominięciem pamięci,
+         czeka, aż każdy będzie prawdziwy, i dopiero wtedy odświeża stronę. Test: scripts/boot_heal_check.py -->
+    <script>
+(function(){
+  var KEY='spz-mma-boot-heal',busy=false,t0=Date.now();
+  function past(){try{return JSON.parse(sessionStorage.getItem(KEY)||'[]').filter(function(t){return Date.now()-t<600000})}catch(e){return []}}
+  function say(t){var e=document.querySelector('#boot-loader small');if(e)e.textContent=t}
+  function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
+  function good(r,u){var t=r.headers.get('content-type')||'';return r.ok&&!/text\/html/.test(t)&&(/\.css/.test(u)?/css/.test(t):/javascript|ecmascript/.test(t))}
+  function files(html,out){var m,re=/(?:src|href)="([^"]*assets\/[^"?]+\.(?:js|css))"/g;while((m=re.exec(html))){var u=new URL(m[1],location.href).href;if(out.indexOf(u)<0)out.push(u)}return out}
+  function drop(u){return 'caches' in window?caches.open('mma-miszcz-assets-v1').then(function(c){return c.delete(u)}).catch(function(){}):Promise.resolve()}
+  function one(u){return drop(u).then(function(){return fetch(u,{cache:'reload'})}).then(function(r){return good(r,u)?r.arrayBuffer().then(function(){return true}):false}).catch(function(){return false})}
+  function round(n){
+    return fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(html){
+      var l=files(html,[]);if(!l.length)return false;
+      return Promise.all(l.map(one)).then(function(a){return a.indexOf(false)<0});
+    }).catch(function(){return false}).then(function(ok){return ok||n<=0?ok:wait(2500).then(function(){return round(n-1)})});
+  }
+  function heal(){
+    var p=past();if(busy||p.length>=3)return;busy=true;say('Pobieram grę jeszcze raz');
+    round(60).then(function(ok){
+      if(!ok){busy=false;say('Wczytuję grę');return}
+      try{p.push(Date.now());sessionStorage.setItem(KEY,JSON.stringify(p));localStorage.setItem(KEY,String(Date.now()-t0))}catch(e){}
+      location.reload();
+    });
+  }
+  // zły plik zgłasza się sam (skrypt albo style); później, w grze, tym samym zajmuje się chunkGuard.ts
+  addEventListener('error',function(e){var t=e.target,u=t&&(t.src||t.href);if(u&&/^(SCRIPT|LINK)$/.test(t.tagName)&&/assets\/[^?]+\.(js|css)/.test(u)&&t.rel!=='modulepreload')heal()},true);
+  // zapas: po 8 s dalej ekran startowy, a w pamięci leży zły plik (na wolnym internecie pliki są dobre, więc nic nie robimy)
+  setTimeout(function(){
+    if(!document.getElementById('boot-loader')||busy)return;
+    Promise.all(files(document.documentElement.outerHTML,[]).map(function(u){return fetch(u).then(function(r){return good(r,u)}).catch(function(){return true})})).then(function(a){if(a.indexOf(false)>=0&&document.getElementById('boot-loader'))heal()});
+  },8000);
+})();
+    </script>
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#0f0f10" />
@@ -28,7 +65,7 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>MMA Miszcz · Symulator polskiego zawodnika MMA · Ground Game</title>
-    <script type="module" crossorigin src="../assets/index-BSn_C3ng.js"></script>
+    <script type="module" crossorigin src="../assets/index-BqzcwQ-H.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-4tVxZq34.js">
     <link rel="modulepreload" crossorigin href="../assets/vendor-D_zmH4-i.js">
     <link rel="modulepreload" crossorigin href="../assets/testAs-4rkk4l96.js">
@@ -38,18 +75,18 @@
     <link rel="modulepreload" crossorigin href="../assets/logos-BYtU0GA7.js">
     <link rel="modulepreload" crossorigin href="../assets/slots-Dhd7v6Q3.js">
     <link rel="modulepreload" crossorigin href="../assets/Icon-CTIiPbDp.js">
-    <link rel="modulepreload" crossorigin href="../assets/api-D5gqhbWM.js">
-    <link rel="modulepreload" crossorigin href="../assets/track-4UIZ2KdT.js">
+    <link rel="modulepreload" crossorigin href="../assets/api-kBr_hHIB.js">
+    <link rel="modulepreload" crossorigin href="../assets/track-Bz4QMppk.js">
     <link rel="modulepreload" crossorigin href="../assets/data-BX8EbOSL.js">
     <link rel="modulepreload" crossorigin href="../assets/last3d-DW834c-d.js">
     <link rel="modulepreload" crossorigin href="../assets/drills-DJZX72KD.js">
-    <link rel="modulepreload" crossorigin href="../assets/whatsNewData-BdFjQ9Uv.js">
-    <link rel="modulepreload" crossorigin href="../assets/achievements-DTo9LTUi.js">
+    <link rel="modulepreload" crossorigin href="../assets/whatsNewData-CxgJ2-71.js">
+    <link rel="modulepreload" crossorigin href="../assets/achievements-XMQQxhWf.js">
     <link rel="modulepreload" crossorigin href="../assets/icon-3ddh4lPi.js">
     <link rel="modulepreload" crossorigin href="../assets/leagues-Ci63xI8n.js">
     <link rel="modulepreload" crossorigin href="../assets/dist-DFThUfeU.js">
     <link rel="modulepreload" crossorigin href="../assets/preload-helper-CRzLMJPS.js">
-    <link rel="stylesheet" crossorigin href="../assets/index-Cr_SGDG5.css" media="print" onload="this.media='all'" onerror="this.dataset.err=1">
+    <link rel="stylesheet" crossorigin href="../assets/index-Bg8H2Xc2.css" media="print" onload="this.media='all'" onerror="this.dataset.err=1">
   </head>
   <body style="margin:0;background:#0f0f10">
     <!-- (16.11, Sebastian: „zamiast szarego ekranu loader, zanim gra się wczyta”) ekran startowy bez JS i bez CSS gry;
