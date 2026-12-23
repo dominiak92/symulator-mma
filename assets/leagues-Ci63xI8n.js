@@ -1,0 +1,1 @@
+import{R as e,i as t,nt as n}from"./data-BX8EbOSL.js";var r=e=>!!e&&e.startsWith(`UFL`),i=(e,t)=>e===4&&!r(t),a=()=>e[4].filter(e=>!r(e)),o=(e,r)=>`${t[i(e,r)?5:e]} (${n(r)})`;export{a as i,r as n,i as r,o as t};
