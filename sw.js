@@ -23,9 +23,39 @@ async function trim() {
   for (const k of code.slice(0, Math.max(0, code.length - CODE_MAX))) await c.delete(k);
 }
 
-// powiadomienie (np. koniec sprawy na mieście): stuknięcie otwiera grę
+// (25.12) powiadomienie z serwera: „Przypomnij mi jutro”. Przeglądarka wymaga, żeby każde przyjęte od razu pokazać.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try {
+    d = e.data ? e.data.json() : {};
+  } catch {
+    /* pusta albo obca treść: pokazujemy zwykły tekst */
+  }
+  e.waitUntil(
+    self.registration.showNotification(d.title || 'MMA Miszcz', { body: d.body || 'Masz nowe lata do rozegrania.', tag: d.tag || 'gra', icon: '/pwa/icon-192.png', data: { url: d.url } }),
+  );
+});
+
+// powiadomienie (np. koniec sprawy na mieście): stuknięcie otwiera grę, a przypomnienie od razu właściwą karierę
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
+  const url = e.notification.data && e.notification.data.url ? new URL(e.notification.data.url, self.registration.scope) : null;
+  if (url && url.origin === location.origin) {
+    e.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (list) => {
+        for (const w of list) {
+          try {
+            const at = (await w.navigate(url.href)) || w;
+            return await at.focus();
+          } catch {
+            /* tej karty nie da się przestawić: następna albo nowe okno */
+          }
+        }
+        return self.clients.openWindow(url.href);
+      }),
+    );
+    return;
+  }
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const w of list) if ('focus' in w) return w.focus();
