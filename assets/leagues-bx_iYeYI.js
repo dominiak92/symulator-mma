@@ -1,0 +1,1 @@
+import{Nt as e}from"./uflStatus-DKot9ikg.js";import{R as t,i as n,nt as r}from"./data-BX8EbOSL.js";var i=e=>!!e&&e.startsWith(`UFL`),a=(e,t)=>e===4&&!i(t),o=()=>t[4].filter(e=>!i(e)),s=(e,t)=>`${n[a(e,t)?5:e]} (${r(t)})`,c=t=>i(t?.fed)&&(t?.fights??0)>=e.fights;export{o as a,a as i,c as n,i as r,s as t};
