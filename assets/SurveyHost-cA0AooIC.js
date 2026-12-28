@@ -1,0 +1,1 @@
+import{i as e,t}from"./vendor-D_zmH4-i.js";import"./survey-CYzzqHqR.js";import{n,r,t as i}from"./SurveySheet-Dj23qn6h.js";var a=e(),o=t();function s({played:e}){let[t,s]=(0,a.useState)(()=>e&&Date.now()<Date.parse(`2027-01-18T23:00:00Z`)&&r({id:`s5`,done:!1},n(),Date.now()));return t?(0,o.jsx)(i,{id:`s5`,onClose:()=>s(!1)}):null}export{s as default};
