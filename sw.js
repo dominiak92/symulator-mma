@@ -76,6 +76,15 @@ async function real(req) {
   return r;
 }
 
+/** Bez sieci: najświeższa zapamiętana strona spod tego adresu, bez względu na dopisek po „?” (28.12: kto wszedł tylko z linku
+ *  z dopiskiem, nie uruchamiał gry z ekranu głównego). Poprzednia wersja trzymała osobno każdy dopisek, stąd wybór po dacie. */
+async function lastPage(req) {
+  const c = await caches.open(CACHE);
+  const at = (r) => Date.parse(r.headers.get('date') || '') || 0;
+  const all = await c.matchAll(req.url, { ignoreSearch: true });
+  return all.sort((a, b) => at(b) - at(a))[0] || Response.error();
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -83,11 +92,14 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((r) => {
-          const copy = r.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          // jedna strona na adres, bez dopisków (?utm…, ?kariera=…); strona błędu nie zastępuje dobrej
+          if (r.ok) {
+            const copy = r.clone();
+            caches.open(CACHE).then((c) => c.put(req.url.split(/[?#]/)[0], copy)).catch(() => {});
+          }
           return r;
         })
-        .catch(() => caches.match(req).then((r) => r || Response.error())),
+        .catch(() => lastPage(req)),
     );
     return;
   }
