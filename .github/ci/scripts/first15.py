@@ -102,7 +102,7 @@ with sync_playwright() as p:
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL)
-    pg.evaluate("() => { localStorage.clear(); localStorage.setItem('spz-mma-seen-version','999'); localStorage.setItem('spz-mma-settings', JSON.stringify({animations:true,cardTheme:'dark',tips:false,tipsSeen:[],tutorialSeen:true,fontScale:100})); localStorage.setItem('spz-mma-ann-gramin','1'); localStorage.setItem('spz-mma-ankieta-later','s3:9999999999999'); }")
+    pg.evaluate("() => { localStorage.clear(); localStorage.setItem('spz-mma-seen-version','999'); localStorage.setItem('spz-mma-settings', JSON.stringify({animations:true,cardTheme:'dark',tips:false,tipsSeen:[],tutorialSeen:true,fontScale:100})); localStorage.setItem('spz-mma-ann-gramin','1'); localStorage.setItem('spz-mma-ankieta-later','s5:9999999999999'); }")
     pg.reload(); pg.wait_for_timeout(600)
     SAVE = os.environ.get('F15_SAVE')
     if SAVE:
@@ -179,6 +179,8 @@ with sync_playwright() as p:
             for sel in sels:
                 # człowiek nie wychodzi z gry w trakcie i nie kasuje niczego
                 l = scope.locator(sel).filter(has_not_text=re.compile('Wyjdź|Usuń|Zacznij od nowa|Sklep'))
+                # (28.12) wyszarzona „Regeneracja” (kryzys formy, brak kasy) stoi nad „Pierwsza walka”: człowiek stuka w ten, który działa
+                if sel == '.btn-primary' and l.count() and not l.first.is_enabled(): l = scope.locator(sel + ':enabled').filter(has_not_text=re.compile('Wyjdź|Usuń|Zacznij od nowa|Sklep'))
                 try:
                     if l.count() and l.first.is_visible() and l.first.is_enabled():
                         t = (l.first.inner_text(timeout=500) or '').strip().replace('\n', ' ')[:50]
